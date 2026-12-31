@@ -293,7 +293,67 @@ function parseUrl(raw) {
     return u;
   } catch { return null; }
 }
-function isValidEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
+const JUNK_LOCAL_PARTS = ["test", "asdf", "fake", "aaa", "123", "noreply"];
+const DISPOSABLE_DOMAINS = [
+  "mailinator.com",
+  "tempmail.com",
+  "guerrillamail.com",
+  "10minutemail.com",
+  "yopmail.com"
+];
+
+function isValidEmail(s) {
+  const email = (s || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+  const parts = email.split("@");
+  const local = parts[0];
+  const domain = parts[1];
+  if (JUNK_LOCAL_PARTS.includes(local)) return false;
+  if (/^(test|asdf|fake|aaa|123|noreply)\d*$/.test(local)) return false;
+  if (DISPOSABLE_DOMAINS.includes(domain)) return false;
+  return true;
+}
+
+function validateEmailBackend(email) {
+  return new Promise((resolve) => {
+    if (!LEAD_ENDPOINT || LEAD_ENDPOINT.includes("__LEAD_ENDPOINT__")) {
+      resolve({ allowed: true, reason: "no_endpoint_fail_open" });
+      return;
+    }
+    const cbName = "__afs_validate_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const script = document.createElement("script");
+    let settled = false;
+
+    function cleanup() {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    const timer = setTimeout(() => {
+      cleanup();
+      resolve({ allowed: true, reason: "timeout_fail_open" });
+    }, 5000);
+
+    window[cbName] = function (data) {
+      cleanup();
+      resolve(data && typeof data.allowed === "boolean" ? data : { allowed: true, reason: "invalid_response_fail_open" });
+    };
+
+    script.onerror = function () {
+      cleanup();
+      resolve({ allowed: true, reason: "script_error_fail_open" });
+    };
+
+    script.src = LEAD_ENDPOINT +
+      "?action=validate_email&email=" + encodeURIComponent(email) +
+      "&callback=" + encodeURIComponent(cbName) +
+      "&_=" + Date.now();
+    document.head.appendChild(script);
+  });
+}
 
 /* ===== LEAD CAPTURE (Google Apps Script Web App) ===== */
 const LEAD_ENDPOINT = "https://script.google.com/macros/s/AKfycbzfZWqM4aB97o-iCkvvW1kvxgZxJgUJcCBqOo6aaEEIQzqWEO3RduaDX1pQZZIAcCJG/exec";
@@ -534,6 +594,23 @@ urlForm.addEventListener("submit", async (e) => {
   }
   emailInput.classList.remove("error");
   emailErr.style.display = "none";
+
+  const submitBtn = urlForm.querySelector('button[type="submit"]');
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Checking email\u2026";
+  }
+  const backendCheck = await validateEmailBackend(email);
+  if (submitBtn) {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Audit \u2192";
+  }
+  if (!backendCheck.allowed) {
+    emailInput.classList.add("error");
+    emailErr.style.display = "block";
+    emailInput.focus();
+    return;
+  }
 
   state.url = parsed.href;
   state.domain = parsed.hostname.replace(/^www\./, "");
