@@ -3,56 +3,39 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Activation Friction Score ”” Free SaaS Signup Audit</title>
-<meta name="description" content="Paste your SaaS signup URL to get your Activation Friction Score out of 100 and your top 5 fixes. No login required." />
+<title>Activation Friction Score — Free SaaS Signup Audit</title>
+<meta name="description" content="Paste your SaaS signup URL to get your Activation Friction Score out of 100 and your top fixes. No login required." />
 
-<!-- PDF engine: html2pdf.js bundles html2canvas + jsPDF -->
-<script src="html2pdf.bundle.min.js"></script>
+<script src="./html2pdf.bundle.min.js"></script>
+<script>
+  if (!window.html2pdf) {
+    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>');
+  }
+</script>
 
 <style>
   :root {
-    --bg: #0e1116;
-    --panel: #161b22;
-    --panel-2: #1c2230;
-    --border: #2a3140;
-    --text: #e6edf3;
-    --muted: #8b949e;
-    --accent: #3fb950;
-    --accent-dim: #238636;
-    --warn: #d29922;
-    --danger: #f85149;
-    --radius: 14px;
+    --bg: #0e1116; --panel: #161b22; --panel-2: #1c2230; --border: #2a3140;
+    --text: #e6edf3; --muted: #8b949e; --accent: #3fb950; --accent-dim: #238636;
+    --warn: #d29922; --danger: #f85149; --radius: 14px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
-    background: var(--bg);
-    color: var(--text);
+    background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.5;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 40px 16px;
+    line-height: 1.5; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; padding: 40px 16px;
   }
   .wrap { width: 100%; max-width: 720px; }
-
   h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: -0.02em; }
   .sub { color: var(--muted); margin: 0 0 28px; font-size: 15px; }
 
-  /* ---------- Landing form (URL → Email → Audit, stacked) ---------- */
   #url-form { display: flex; flex-direction: column; gap: 10px; }
   #url-form input {
-    width: 100%;
-    padding: 14px 16px;
-    font-size: 15px;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    background: var(--panel);
-    color: var(--text);
-    outline: none;
-    transition: border 0.15s;
+    width: 100%; padding: 14px 16px; font-size: 15px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    outline: none; transition: border 0.15s;
   }
   #url-form input:focus { border-color: var(--accent); }
   #url-form input.error { border-color: var(--danger); }
@@ -62,15 +45,9 @@
   .privacy-note { color: var(--muted); font-size: 12px; margin-top: 12px; }
 
   button {
-    cursor: pointer;
-    font: inherit;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    background: var(--panel-2);
-    color: var(--text);
-    padding: 14px 22px;
-    font-weight: 600;
-    transition: all 0.15s;
+    cursor: pointer; font: inherit; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--panel-2);
+    color: var(--text); padding: 14px 22px; font-weight: 600; transition: all 0.15s;
   }
   button:hover { background: #232b3b; }
   button.primary { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
@@ -78,14 +55,10 @@
   button.ghost { background: transparent; }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  /* ---------- Quiz ---------- */
   #quiz, #result { display: none; }
   .q {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px 20px;
-    margin-bottom: 14px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px;
   }
   .q-label { font-weight: 600; margin-bottom: 4px; font-size: 15px; }
   .q-help { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
@@ -99,23 +72,17 @@
   .opt:hover { border-color: #3a4256; }
   .opt input { display: none; }
   .opt.active { border-color: var(--accent); background: rgba(63,185,80,0.12); color: #fff; }
-
   .actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
 
-  /* ---------- Result dashboard (this element is exported to PDF) ---------- */
   #dashboard-result {
-    background: #ffffff;
-    color: #0d1117;
-    border-radius: 18px;
-    padding: 32px;
-    border: 1px solid #d0d7de;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    background: #ffffff; color: #0d1117; border-radius: 18px; padding: 32px;
+    border: 1px solid #d0d7de; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
   .dash-head {
     display: flex; justify-content: space-between; align-items: flex-start;
-    gap: 16px; flex-wrap: wrap;
-    border-bottom: 1px solid #e5e9ef; padding-bottom: 18px; margin-bottom: 22px;
+    gap: 16px; flex-wrap: wrap; border-bottom: 1px solid #e5e9ef;
+    padding-bottom: 18px; margin-bottom: 22px;
   }
   .dash-title { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #57606a; font-weight: 700; }
   .dash-domain { font-size: 20px; font-weight: 700; margin-top: 4px; word-break: break-all; }
@@ -146,14 +113,21 @@
   .fix-text strong { display: block; margin-bottom: 2px; }
   .fix-text span { color: #57606a; font-size: 13px; }
 
+  .fixes-note {
+    margin-top: 14px; padding: 10px 14px; background: #f6f8fa;
+    border-left: 3px solid #3fb950; border-radius: 6px;
+    font-size: 13px; color: #57606a;
+  }
+
   .cta {
-    margin-top: 26px; padding: 16px 18px;
-    background: #0d1117; color: #fff; border-radius: 12px;
-    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-top: 26px; padding: 16px 18px; background: #0d1117; color: #fff;
+    border-radius: 12px; display: flex; justify-content: space-between;
+    align-items: center; gap: 12px; flex-wrap: wrap;
   }
   .cta p { margin: 0; font-size: 14px; }
   .cta a { color: #3fb950; font-weight: 700; text-decoration: none; border-bottom: 1px solid rgba(63,185,80,0.4); }
   .footer-note { margin-top: 18px; font-size: 11px; color: #8c959f; text-align: center; }
+  .footer-note a { color: #57606a; text-decoration: none; }
 
   .pdf-hide { display: none !important; }
 
@@ -167,37 +141,31 @@
 
 <div class="wrap">
 
-  <!-- ========== STEP 1: LANDING ========== -->
   <section id="landing">
     <h1>Paste your SaaS signup URL to get your Activation Friction Score.</h1>
-    <p class="sub">7 checkpoints. One score out of 100. Your top 5 fixes. No login required.</p>
+    <p class="sub">7 checkpoints. One score out of 100. Your top fixes. No login required.</p>
 
     <form id="url-form" novalidate>
       <input id="url-input" type="url" placeholder="https://yoursaas.com/signup" autocomplete="url" required />
-      <input id="email-input" type="email" placeholder="Enter email to get PDF" autocomplete="email" required />
+      <input id="email-input" type="email" placeholder="Enter email to unlock your PDF" autocomplete="email" required />
       <button type="submit" class="primary">Audit →</button>
     </form>
     <p id="url-err" class="err-msg">Please enter a valid URL, e.g. https://yoursaas.com/signup</p>
     <p id="email-err" class="err-msg">Please enter a valid email address.</p>
-    <p class="privacy-note">We'll send the PDF report to this email. No spam.</p>
+    <p class="privacy-note">We'll show your PDF right after the 7 questions. No spam.</p>
   </section>
 
-  <!-- ========== STEP 2: QUIZ ========== -->
   <section id="quiz">
     <h1>Confirm your 7 checkpoints</h1>
     <p class="sub">We detected <strong id="quiz-domain"></strong>. Answer 7 quick questions so we can score the flow accurately.</p>
-
     <div id="questions"></div>
-
     <div class="actions">
-      <button type="button" class="ghost" id="back-btn">&larr; Back</button>
+      <button type="button" class="ghost" id="back-btn">← Back</button>
       <button type="button" class="primary" id="score-btn" disabled>Calculate my score</button>
     </div>
   </section>
 
-  <!-- ========== STEP 3: RESULT ========== -->
   <section id="result">
-    <!-- This is the element exported to PDF -->
     <div id="dashboard-result">
       <div class="dash-head">
         <div>
@@ -205,7 +173,7 @@
           <div class="dash-domain" id="dash-domain"></div>
           <div class="dash-date" id="dash-date"></div>
         </div>
-        <div class="badge" id="dash-badge">””</div>
+        <div class="badge" id="dash-badge">—</div>
       </div>
 
       <div class="score-block">
@@ -216,22 +184,23 @@
         </div>
       </div>
 
-      <div class="fixes-title">Top 5 fixes</div>
+      <div class="fixes-title" id="dash-fixes-title">Top fixes</div>
       <div id="dash-fixes"></div>
+      <div class="fixes-note" id="dash-fixes-note" style="display:none;"></div>
 
       <div class="cta">
-        <p>Want me to fix these for you? <strong>Reply to the email.</strong></p>
-        <a id="mailto-link" href="#">Reply now →</a>
+        <p>Want me to fix these for you? Email <strong>lifepowersource@gmail.com</strong></p>
+        <a id="mailto-link" href="#">Email me →</a>
       </div>
 
-      <!-- FIX #2: Branding updated -->
       <div class="footer-note">
-        Generated by Activation Friction Score - Cockamamie Aerouant | <a href="https://activation-score.lifepowerroot.com" style="color: #8c959f; text-decoration: underline;">activation-score.lifepowerroot.com</a>
+        Generated by Activation Friction Score · Cockamamie Aerouant |
+        <a href="https://activation-score.lifepowerroot.com/">activation-score.lifepowerroot.com</a>
       </div>
     </div>
 
-    <div class="actions">
-      <button class="primary" id="download-btn">&darr; Download PDF</button>
+    <div class="actions pdf-hide">
+      <button class="primary" id="download-btn">↓ Download PDF</button>
       <button class="ghost" id="restart-btn">Start over</button>
     </div>
   </section>
@@ -239,13 +208,8 @@
 </div>
 
 <script>
-/* =========================================================
-   1. THE 7 ALA CHECKPOINTS  (Activation Leak Audit)
-   ========================================================= */
 const CHECKPOINTS = [
-  {
-    id: "formFieldLoad", weight: 20,
-    label: "Form field load",
+  { id: "formFieldLoad", weight: 20, label: "Form field load",
     help: "How many required fields are on the signup form beyond email + password?",
     options: [
       { text: "None (just email + password)", level: 0 },
@@ -253,11 +217,8 @@ const CHECKPOINTS = [
       { text: "3 or more extra fields", level: 1 }
     ],
     fixTitle: "Cut required fields to 3 or fewer",
-    fixDetail: "Every extra field drops completion ~7%. Move company name, role, and team size to post-activation onboarding."
-  },
-  {
-    id: "authAlternatives", weight: 15,
-    label: "Authentication alternatives",
+    fixDetail: "Every extra field drops completion ~7%. Move company name, role, and team size to post-activation onboarding." },
+  { id: "authAlternatives", weight: 15, label: "Authentication alternatives",
     help: "Do you offer Google / Microsoft / SSO sign-in?",
     options: [
       { text: "Yes, Google + at least one more", level: 0 },
@@ -265,11 +226,8 @@ const CHECKPOINTS = [
       { text: "No, email/password only", level: 1 }
     ],
     fixTitle: "Add Google + Microsoft SSO",
-    fixDetail: "SSO removes password creation entirely. For B2B SaaS, Google SSO alone lifts signup completion by 15–25%."
-  },
-  {
-    id: "emailVerification", weight: 15,
-    label: "Email verification wall",
+    fixDetail: "SSO removes password creation entirely. For B2B SaaS, Google SSO alone lifts signup completion by 15–25%." },
+  { id: "emailVerification", weight: 15, label: "Email verification wall",
     help: "Must users verify their email before they experience value?",
     options: [
       { text: "No verification, or verification after value", level: 0 },
@@ -277,11 +235,8 @@ const CHECKPOINTS = [
       { text: "Yes, hard wall before first value", level: 1 }
     ],
     fixTitle: "Move email verification after first value",
-    fixDetail: "Verification walls add 5–10% drop-off. Let users into the product first, then prompt verification when they save or share."
-  },
-  {
-    id: "creditCardGate", weight: 20,
-    label: "Credit-card gate",
+    fixDetail: "Verification walls add 5–10% drop-off. Let users into the product first, then prompt verification when they save or share." },
+  { id: "creditCardGate", weight: 20, label: "Credit-card gate",
     help: "Is a credit card required before the user reaches the core value?",
     options: [
       { text: "No card required to start", level: 0 },
@@ -289,11 +244,8 @@ const CHECKPOINTS = [
       { text: "Card required immediately, no trial", level: 1 }
     ],
     fixTitle: "Remove the credit-card gate from signup",
-    fixDetail: "Card-before-value is the #1 activation killer for free trials. Move the card to the end of the trial or the upgrade step."
-  },
-  {
-    id: "ttfv", weight: 15,
-    label: "Time to first value (TTFV)",
+    fixDetail: "Card-before-value is the #1 activation killer for free trials. Move the card to the end of the trial or the upgrade step." },
+  { id: "ttfv", weight: 15, label: "Time to first value (TTFV)",
     help: "How many steps between signup and the first meaningful product action?",
     options: [
       { text: "Under 60 seconds / 1–2 steps", level: 0 },
@@ -301,11 +253,8 @@ const CHECKPOINTS = [
       { text: "Over 5 minutes / 6+ steps", level: 1 }
     ],
     fixTitle: "Compress time-to-first-value to under 60 seconds",
-    fixDetail: "Count the clicks from 'signed up' to the moment the user feels the product work. Remove or defer every step in between."
-  },
-  {
-    id: "trustSignals", weight: 5,
-    label: "Trust signals",
+    fixDetail: "Count the clicks from 'signed up' to the moment the user feels the product work. Remove or defer every step in between." },
+  { id: "trustSignals", weight: 5, label: "Trust signals",
     help: "Are social proof and security badges visible above the fold?",
     options: [
       { text: "Yes, logos + a security badge", level: 0 },
@@ -313,11 +262,8 @@ const CHECKPOINTS = [
       { text: "None visible", level: 1 }
     ],
     fixTitle: "Add social proof above the fold",
-    fixDetail: "Place customer logos, a security badge (SOC 2 / GDPR), and a one-line testimonial near the signup button."
-  },
-  {
-    id: "passwordCaptcha", weight: 10,
-    label: "Password & CAPTCHA friction",
+    fixDetail: "Place customer logos, a security badge (SOC 2 / GDPR), and a one-line testimonial near the signup button." },
+  { id: "passwordCaptcha", weight: 10, label: "Password & CAPTCHA friction",
     help: "How strict are your password rules, and is a CAPTCHA shown?",
     options: [
       { text: "Lenient rules, no CAPTCHA", level: 0 },
@@ -325,41 +271,18 @@ const CHECKPOINTS = [
       { text: "Strict rules AND a CAPTCHA", level: 1 }
     ],
     fixTitle: "Loosen password rules and hide the CAPTCHA",
-    fixDetail: "Strict password rules + visible CAPTCHA add measurable friction. Use SSO to bypass passwords, and use invisible CAPTCHA."
-  }
+    fixDetail: "Strict password rules + visible CAPTCHA add measurable friction. Use SSO to bypass passwords, and use invisible CAPTCHA." }
 ];
 
-/* =========================================================
-   2. STATE
-   ========================================================= */
-const state = {
-  url: "",
-  domain: "",
-  email: "",
-  answers: {}
-};
+const state = { url: "", domain: "", email: "", answers: {} };
 
-/* =========================================================
-   3. DOM REFS
-   ========================================================= */
 const $ = (id) => document.getElementById(id);
-const landing = $("landing");
-const quizEl = $("quiz");
-const resultEl = $("result");
-const urlForm = $("url-form");
-const urlInput = $("url-input");
-const emailInput = $("email-input");
-const urlErr = $("url-err");
-const emailErr = $("email-err");
-const questionsEl = $("questions");
-const scoreBtn = $("score-btn");
-const backBtn = $("back-btn");
-const downloadBtn = $("download-btn");
-const restartBtn = $("restart-btn");
+const landing = $("landing"), quizEl = $("quiz"), resultEl = $("result");
+const urlForm = $("url-form"), urlInput = $("url-input"), emailInput = $("email-input");
+const urlErr = $("url-err"), emailErr = $("email-err");
+const questionsEl = $("questions"), scoreBtn = $("score-btn"), backBtn = $("back-btn");
+const downloadBtn = $("download-btn"), restartBtn = $("restart-btn");
 
-/* =========================================================
-   4. HELPERS
-   ========================================================= */
 function parseUrl(raw) {
   let s = raw.trim();
   if (!s) return null;
@@ -368,47 +291,30 @@ function parseUrl(raw) {
     const u = new URL(s);
     if (!u.hostname.includes(".")) return null;
     return u;
-  } catch {
-    return null;
+  } catch { return null; }
+}
+function isValidEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
+
+/* ===== LEAD CAPTURE (Google Apps Script Web App) ===== */
+const LEAD_ENDPOINT = "https://script.google.com/macros/s/AKfycbzfZWqM4aB97o-iCkvvW1kvxgZxJgUJcCBqOo6aaEEIQzqWEO3RduaDX1pQZZIAcCJG/exec";
+
+async function captureLead(payload) {
+  if (!LEAD_ENDPOINT || LEAD_ENDPOINT.includes("https://script.google.com/macros/s/AKfycbzfZWqM4aB97o-iCkvvW1kvxgZxJgUJcCBqOo6aaEEIQzqWEO3RduaDX1pQZZIAcCJG/exec")) {
+    console.warn("LEAD_ENDPOINT not configured");
+    return;
   }
-}
-
-function isValidEmail(s) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
-}
-
-/* =========================================================
-   5. LEAD CAPTURE  (FormSubmit.co ”” free, unlimited, no backend)
-   - First submission triggers a one-time confirmation email to
-     lifepowersource@gmail.com. Click the link once, then all
-     future submissions flow through automatically.
-   ========================================================= */
-async function captureEmail(email, url) {
   try {
-    await fetch("https://formsubmit.co/ajax/lifepowersource@gmail.com", {
+    await fetch(LEAD_ENDPOINT, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify({
-        email: email,
-        signup_url: url,
-        source: "Activation Friction Score",
-        _subject: "New lead from Activation Friction Score",
-        _template: "table",
-        _captcha: "false"
-      })
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify(payload)
     });
   } catch (e) {
-    // Non-blocking: never prevent the user from using the tool
     console.warn("Lead capture failed (non-blocking):", e);
   }
 }
 
-/* =========================================================
-   6. RENDER QUIZ
-   ========================================================= */
 function renderQuiz() {
   questionsEl.innerHTML = "";
   CHECKPOINTS.forEach((cp, i) => {
@@ -436,20 +342,13 @@ function renderQuiz() {
   });
   updateScoreBtn();
 }
-
 function updateScoreBtn() {
   scoreBtn.disabled = Object.keys(state.answers).length !== CHECKPOINTS.length;
 }
 
-/* =========================================================
-   7. SCORING
-   ========================================================= */
 function calculateScore() {
   let penalty = 0;
-  CHECKPOINTS.forEach((cp) => {
-    const level = state.answers[cp.id] ?? 0;
-    penalty += level * cp.weight;
-  });
+  CHECKPOINTS.forEach((cp) => { penalty += (state.answers[cp.id] ?? 0) * cp.weight; });
   return Math.max(0, Math.round(100 - penalty));
 }
 
@@ -466,30 +365,30 @@ function buildTopFixes() {
   const ranked = CHECKPOINTS
     .map((cp) => ({ cp, friction: (state.answers[cp.id] ?? 0) * cp.weight }))
     .filter((r) => r.friction > 0)
-    .sort((a, b) => b.friction - a.friction)
-    .slice(0, 5);
+    .sort((a, b) => b.friction - a.friction);
 
   if (ranked.length === 0) {
-    return CHECKPOINTS.slice(0, 5).map((cp) => ({ title: cp.fixTitle, detail: cp.fixDetail }));
+    return {
+      fixes: CHECKPOINTS.slice(0, 5).map((cp) => ({ title: cp.fixTitle, detail: cp.fixDetail, isLeak: false })),
+      title: "Proactive optimizations",
+      note: "No activation leaks detected — your signup flow is already lean. These are proactive optimizations for the next level."
+    };
   }
-  const seen = new Set(ranked.map((r) => r.cp.id));
-  for (const cp of CHECKPOINTS) {
-    if (ranked.length >= 5) break;
-    if (!seen.has(cp.id)) {
-      ranked.push({ cp, friction: 0 });
-      seen.add(cp.id);
-    }
-  }
-  return ranked.slice(0, 5).map((r) => ({ title: r.cp.fixTitle, detail: r.cp.fixDetail }));
+
+  const leaks = ranked.slice(0, 5).map((r) => ({ title: r.cp.fixTitle, detail: r.cp.fixDetail, isLeak: true }));
+  return {
+    fixes: leaks,
+    title: `Top ${leaks.length} fix${leaks.length === 1 ? "" : "es"}`,
+    note: leaks.length < 5
+      ? `Only ${leaks.length} leak${leaks.length === 1 ? "" : "s"} detected. No other fixes needed — your flow is clean elsewhere.`
+      : ""
+  };
 }
 
-/* =========================================================
-   8. RENDER RESULT
-   ========================================================= */
 function renderResult() {
   const score = calculateScore();
   const v = verdict(score);
-  const fixes = buildTopFixes();
+  const { fixes, title, note } = buildTopFixes();
 
   $("dash-domain").textContent = state.domain;
   $("dash-date").textContent = "Audited " + new Date().toLocaleDateString(undefined, {
@@ -506,6 +405,8 @@ function renderResult() {
   bar.style.background = v.bar;
   $("dash-verdict").textContent = v.text;
 
+  $("dash-fixes-title").textContent = title;
+
   const fixesEl = $("dash-fixes");
   fixesEl.innerHTML = "";
   fixes.forEach((f, i) => {
@@ -521,24 +422,35 @@ function renderResult() {
     fixesEl.appendChild(row);
   });
 
-  // FIX #1: mailto now goes to your real inbox.
-  // Also includes the captured email in the body so you have it even if FormSubmit failed.
-  const subject = encodeURIComponent(`Fix my activation score (${score}/100) ”” ${state.domain}`);
+  const noteEl = $("dash-fixes-note");
+  noteEl.textContent = note || "";
+  noteEl.style.display = note ? "block" : "none";
+
+  const subject = encodeURIComponent(`Fix my activation score (${score}/100) — ${state.domain}`);
   const top3 = fixes.slice(0, 3).map((f, i) => `${i + 1}. ${f.title}`).join("\n");
   const body = encodeURIComponent(
-    `Hi,\n\nMy Activation Friction Score for ${state.domain} is ${score}/100.\n\nMy email: ${state.email}\nSignup URL: ${state.url}\n\nTop 3 fixes I want help with:\n${top3}\n\nCan you help me fix these?\n\nThanks!`
+    `Hi,\n\nMy Activation Friction Score for ${state.domain} is ${score}/100.\n\n` +
+    `Email: ${state.email}\nSignup URL: ${state.url}\n\n` +
+    `Top 3 fixes I want help with:\n${top3}\n\n` +
+    `Can you help me fix these?\n\nThanks!`
   );
   $("mailto-link").href = `mailto:lifepowersource@gmail.com?subject=${subject}&body=${body}`;
+
+  captureLead({
+    email: state.email,
+    signup_url: state.url,
+    source: "Activation Friction Score",
+    event: "score_calculated",
+    score: score,
+    top_fixes: fixes.map((f, i) => `${i + 1}. ${f.title}`).join(" | ")
+  });
 }
 
-/* =========================================================
-   9. PDF EXPORT
-   ========================================================= */
 async function downloadPDF() {
   const el = $("dashboard-result");
   const originalBtnText = downloadBtn.textContent;
   downloadBtn.disabled = true;
-  downloadBtn.textContent = "Generating PDF”¦";
+  downloadBtn.textContent = "Generating PDF…";
 
   const mailto = $("mailto-link");
   const prevDisplay = mailto.style.display;
@@ -564,28 +476,24 @@ async function downloadPDF() {
   }
 }
 
-/* =========================================================
-   10. WIRING
-   ========================================================= */
 urlForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const parsed = parseUrl(urlInput.value);
-  const email = emailInput.value.trim();
-
-  // Validate URL
   if (!parsed) {
     urlInput.classList.add("error");
     urlErr.style.display = "block";
+    urlInput.focus();
     return;
   }
   urlInput.classList.remove("error");
   urlErr.style.display = "none";
 
-  // Validate email
+  const email = emailInput.value.trim();
   if (!isValidEmail(email)) {
     emailInput.classList.add("error");
     emailErr.style.display = "block";
+    emailInput.focus();
     return;
   }
   emailInput.classList.remove("error");
@@ -596,8 +504,12 @@ urlForm.addEventListener("submit", async (e) => {
   state.email = email;
   state.answers = {};
 
-  // FIX #3: real lead capture (non-blocking)
-  captureEmail(email, state.url);
+  captureLead({
+    email: email,
+    signup_url: state.url,
+    source: "Activation Friction Score",
+    event: "lead_captured"
+  });
 
   $("quiz-domain").textContent = state.domain;
   landing.style.display = "none";
@@ -626,7 +538,12 @@ restartBtn.addEventListener("click", () => {
   landing.style.display = "block";
   urlInput.value = "";
   emailInput.value = "";
+  urlInput.classList.remove("error");
+  emailInput.classList.remove("error");
+  urlErr.style.display = "none";
+  emailErr.style.display = "none";
   state.answers = {};
+  state.email = "";
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 </script>
